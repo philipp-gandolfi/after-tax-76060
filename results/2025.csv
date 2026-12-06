@@ -1,0 +1,7 @@
+household,state,gross,federal_income_tax,state_income_tax,payroll_tax,post_tax
+retiree,IL,83372.84,7312.38,0.0,0.0,76060.46
+retiree,CA,85447.96,7796.29,1591.16,0.0,76060.5
+retiree,TX,83372.84,7312.38,0.0,0.0,76060.46
+family,IL,85541.1,-592.07,3528.91,6543.89,76060.37
+family,CA,81148.87,-1119.14,0.0,6207.89,76060.11
+family,TX,81148.87,-1119.14,0.0,6207.89,76060.11
