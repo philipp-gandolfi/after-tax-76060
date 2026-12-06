@@ -20,7 +20,7 @@ classifiers = [
 dependencies = ["policyengine-us>=1.400"]
 
 [project.optional-dependencies]
-test = ["pytest>=8", "hypothesis>=6"]
+test = ["pytest>=8", "hypothesis>=6", "nbclient>=0.10", "nbformat>=5.10", "ipykernel>=6"]
 
 [project.scripts]
 after-tax-76060 = "after_tax_76060.cli:main"
@@ -46,7 +46,7 @@ mypy_path = "src"
 packages = ["after_tax_76060"]
 
 [[tool.mypy.overrides]]
-module = ["policyengine_us", "policyengine_us.*"]
+module = ["policyengine_us", "policyengine_us.*", "nbformat", "nbformat.*", "nbclient", "nbclient.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

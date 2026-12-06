@@ -113,3 +113,63 @@ def solve(
         else:
             low = mid
     return compute(household, state, round(high, 2), year)
+
+
+AXIS_VARIABLE = {"retiree": "taxable_pension_income", "family": "employment_income"}
+
+
+def axis_curve(
+    household: str, state: str, low: float, high: float, count: int, year: int = YEAR
+) -> list[tuple[float, float]]:
+    """Gross and post-tax income at `count` points from one simulation with PolicyEngine axes.
+
+    The axis varies the pension (retiree) or the wages (family); Social Security stays fixed.
+    Each point is one copy of the household, so every amount is summed per household.
+    """
+    sit = situation(household, state, 0.0, year)
+    offset = SOCIAL_SECURITY_2025 if household == "retiree" else 0.0
+    sit["axes"] = [
+        [
+            {
+                "name": AXIS_VARIABLE[household],
+                "count": count,
+                "min": low - offset,
+                "max": high - offset,
+                "period": str(year),
+            }
+        ]
+    ]
+    sim = Simulation(situation=sit)
+
+    def per_household(variable: str) -> list[float]:
+        values = sim.calculate(variable, year, map_to="household")
+        return [float(v) for v in values]
+
+    cash = [
+        a + b + c
+        for a, b, c in zip(
+            per_household("employment_income"),
+            per_household("taxable_pension_income"),
+            per_household("social_security"),
+            strict=True,
+        )
+    ]
+    taxes = [
+        a + b + c + d
+        for a, b, c, d in zip(
+            per_household("income_tax"),
+            per_household("state_income_tax"),
+            per_household("employee_social_security_tax"),
+            per_household("employee_medicare_tax"),
+            strict=True,
+        )
+    ]
+    return [(g, g - t) for g, t in zip(cash, taxes, strict=True)]
+
+
+def axis_solve(curve: list[tuple[float, float]], target: float = TARGET) -> float | None:
+    """Gross income where the curve first reaches the target, by linear interpolation."""
+    for (g0, p0), (g1, p1) in zip(curve, curve[1:], strict=False):
+        if p0 < target <= p1:
+            return g0 + (target - p0) * (g1 - g0) / (p1 - p0)
+    return None

@@ -54,6 +54,8 @@ For each household and state, the tool searches the gross cash income at which p
 
 The run writes `results/2025.csv`. Every number in it comes from the model at the version printed under the table.
 
+**The axes question.** The notebook [`notebooks/two_households_axes.ipynb`](notebooks/two_households_axes.ipynb) finds the same incomes a second way: one PolicyEngine simulation with an axis of 301 points over $70,000 to $100,000, and linear interpolation where post-tax income crosses $76,060. It prints both answers side by side. Whether axes plus interpolation is the intended way to solve for an input, or PolicyEngine offers a supported solver, is the open question. A test executes the notebook on every run.
+
 ## Run the checks
 
 ```sh

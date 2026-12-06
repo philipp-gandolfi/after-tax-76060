@@ -36,3 +36,40 @@ def test_solver_reaches_target_within_two_dollars() -> None:
 def test_unknown_household_is_rejected() -> None:
     with pytest.raises(ValueError):
         compute("dog", "IL", 1)
+
+
+def test_axes_agree_with_bisection_for_one_case() -> None:
+    import csv
+    from pathlib import Path
+
+    from after_tax_76060.model import axis_curve, axis_solve
+
+    path = Path(__file__).parents[1] / "results/2025.csv"
+    with path.open(newline="") as handle:
+        rows = {(r["household"], r["state"]): float(r["gross"]) for r in csv.DictReader(handle)}
+    solved = axis_solve(axis_curve("family", "TX", 70_000, 100_000, 301))
+    assert solved is not None and abs(solved - rows[("family", "TX")]) < 5
+
+
+def test_axis_solve_interpolates() -> None:
+    from after_tax_76060.model import axis_solve
+
+    assert axis_solve([(0.0, 0.0), (100.0, 50.0)], target=25.0) == 50.0
+    assert axis_solve([(0.0, 0.0), (100.0, 50.0)], target=60.0) is None
+
+
+def test_notebook_runs() -> None:
+    from pathlib import Path
+
+    import pytest
+
+    nbformat = pytest.importorskip("nbformat")
+    nbclient = pytest.importorskip("nbclient")
+    root = Path(__file__).parents[1]
+    nb = nbformat.read(root / "notebooks/two_households_axes.ipynb", as_version=4)
+    where = {"metadata": {"path": str(root / "notebooks")}}
+    nbclient.NotebookClient(nb, timeout=600, kernel_name="python3", resources=where).execute()
+    out = "\n".join(
+        o.get("text", "") for c in nb.cells if c.cell_type == "code" for o in c.get("outputs", [])
+    )
+    assert "policyengine-us" in out and "family    TX" in out
